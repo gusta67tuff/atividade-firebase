@@ -1,0 +1,9 @@
+{
+    "python.terminal.useEnvFile": true,
+    "python.analysis.extraPaths": [
+        "."
+    ],
+    "files.associations": {
+        "*.html": "html"
+    }
+}

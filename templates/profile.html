@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import campo_senha %}
+
+{% block title %}Perfil - Portal Saúde &amp; Bem-Estar{% endblock %}
+
+{% block content %}
+<section class="card cadastro-card">
+  <h2>Perfil e Gestão da Conta</h2>
+  <p class="descricao">Atualize seus parâmetros biométricos base para os cálculos de IMC e Percentual de Gordura.</p>
+
+  <div class="perfil-resumo">
+    <img class="avatar-img" src="{{ url_for('static', filename='images/default_avatar.png') }}" alt="Avatar de {{ usuario.nome }}"
+         onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/default_avatar.png') }}'">
+    <div>
+      <strong>{{ usuario.nome }}</strong>
+      <span class="resumo-email">{{ usuario.email }}</span>
+    </div>
+    <span class="badge {% if usuario.role == 'admin' %}badge-admin{% else %}badge-comum{% endif %}">Perfil: {{ usuario.role }}</span>
+    <span class="resumo-desde">Membro desde: {{ usuario.data_cadastro|data_br(false) }}</span>
+  </div>
+
+  {% if erro %}
+  <div class="alerta alerta-erro" role="alert">{{ erro }}</div>
+  {% endif %}
+
+  <form action="{{ url_for('user.perfil') }}" method="post">
+    <div class="form-linha">
+      <div>
+        <label for="nome">Nome Completo</label>
+        <input type="text" id="nome" name="nome" value="{{ campos.nome }}" minlength="2" maxlength="80" required>
+      </div>
+      <div>
+        <label for="email">E-mail</label>
+        <input type="email" id="email" value="{{ usuario.email }}" readonly aria-readonly="true" class="campo-leitura">
+      </div>
+    </div>
+
+    <div class="form-linha">
+      <div>
+        <label for="idade">Idade</label>
+        <input type="number" id="idade" name="idade" min="1" max="120" value="{{ campos.idade }}" required>
+      </div>
+      <div>
+        <label for="sexo">Sexo</label>
+        <select id="sexo" name="sexo">
+          {% for valor, rotulo in sexos.items() %}
+          <option value="{{ valor }}" {% if campos.sexo == valor|string %}selected{% endif %}>{{ rotulo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-linha">
+      <div>
+        <label for="altura">Altura (m)</label>
+        <input type="number" id="altura" name="altura" step="any" min="0.5" value="{{ campos.altura }}" required>
+      </div>
+      <div>
+        {{ campo_senha('nova_senha', 'nova_senha', 'Nova Senha (opcional)', autocomplete='new-password', obrigatorio=False, minlength=8, forca=True) }}
+      </div>
+    </div>
+
+    <div class="zona-perigo acoes-conta">
+      <button type="submit" form="form-desativar" class="btn btn-perigo">Desativar Conta (Soft Delete)</button>
+      <button type="submit" class="btn">Salvar Alterações</button>
+    </div>
+  </form>
+
+  <form id="form-desativar" action="{{ url_for('user.desativar_conta') }}" method="post"
+        data-confirmar="Tem certeza que deseja desativar a sua conta? Você será desconectado e só um administrador poderá reativá-la."></form>
+</section>
+{% endblock %}
