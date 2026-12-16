@@ -13,3 +13,4 @@ serviceAccountKey.json
 # fotos enviadas pelos usuários (a pasta é mantida pelo .gitkeep)
 static/uploads/evolucao/*
 !static/uploads/evolucao/.gitkeep
+.vercel/
